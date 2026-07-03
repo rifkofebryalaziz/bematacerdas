@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+.env
+
+data/vectorstore/
+storage/uploads/
+
+.vscode/
+.idea/
+*.log
+*.sqlite3
+.coverage
+.pytest_cache/
