@@ -17,8 +17,8 @@ UPLOAD_DIR = os.path.join(BASE_DIR, "storage", "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # RAG Config
-CHUNK_SIZE = 500
-CHUNK_OVERLAP = 100
+CHUNK_SIZE = 900
+CHUNK_OVERLAP = 200
 TOP_K = 4
 LLM_MODEL = "llama-3.1-8b-instant"
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"

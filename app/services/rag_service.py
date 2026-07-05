@@ -2,6 +2,7 @@ import os
 from groq import Groq
 from app.db.vector import search_similar_chunks_with_sources, supabase
 from app.core.config import GROQ_API_KEY, LLM_MODEL
+from app.core.config import TOP_K
 
 client = Groq(api_key=GROQ_API_KEY)
 
@@ -69,7 +70,7 @@ def strict_rag_answer(question: str, chat_id: str = None) -> dict:
     """
 
     # 1. Retrieval
-    chunks_with_sources = search_similar_chunks_with_sources(question, top_k=8)
+    chunks_with_sources = search_similar_chunks_with_sources(question, top_k=TOP_K if TOP_K > 4 else 8)
 
     if not chunks_with_sources:
         return {

@@ -60,22 +60,35 @@ def search_similar_chunks(question: str, top_k: int = 6) -> list[str]:
 
 
 def search_similar_chunks_with_sources(question: str, top_k: int = 8) -> list[dict]:
-    """Cari chunks paling relevan beserta info sumber dan halaman"""
     query_vector = embed_text(question)
+
+    # Tahap 1: ambil kandidat lebih banyak untuk deteksi dokumen paling relevan
     result = supabase.rpc("match_chunks", {
         "query_embedding": query_vector,
-        "match_count": top_k,
+        "match_count": max(top_k * 3, 12),
     }).execute()
 
-    if result.data:
-        return [
-            {
-                "content": row["content"],
-                "filename": row["filename"],
-                "chunk_index": row["chunk_index"],
-                "page_number": row.get("page_number"),
-                "similarity": row.get("similarity", 0),
-            }
-            for row in result.data
-        ]
-    return []
+    if not result.data:
+        return []
+
+    # Tahap 2: kelompokkan skor per document_id, cari dokumen dengan skor rata-rata/maks tertinggi
+    from collections import defaultdict
+    doc_scores = defaultdict(list)
+    for row in result.data:
+        doc_scores[row["document_id"]].append(row["similarity"])
+
+    best_doc_id = max(doc_scores, key=lambda d: max(doc_scores[d]))
+
+    # Tahap 3: ambil semua chunk top dari dokumen terbaik itu saja
+    chunks_from_best_doc = [r for r in result.data if r["document_id"] == best_doc_id][:top_k]
+
+    return [
+        {
+            "content": row["content"],
+            "filename": row["filename"],
+            "chunk_index": row["chunk_index"],
+            "page_number": row.get("page_number"),
+            "similarity": row.get("similarity", 0),
+        }
+        for row in chunks_from_best_doc
+    ]
