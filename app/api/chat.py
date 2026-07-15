@@ -1,12 +1,13 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
+from typing import Optional
 from app.services.rag_service import strict_rag_answer, save_rating
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
 class QuestionRequest(BaseModel):
     question: str
-    chat_id: str = None
+    chat_id: Optional[str] = None
 
 class RatingRequest(BaseModel):
     message_id: str
